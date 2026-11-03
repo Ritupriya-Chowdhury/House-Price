@@ -36,16 +36,20 @@ Data cleaning and exploratory data analysis (EDA) of a house price dataset, done
    - Income vs population and income vs price
    - Price by rooms and bedrooms, and rooms vs bedrooms heatmap
    - Correlation heatmap
-3. **Outlier Detection**
+**Outlier detection and handling**
+   - Detected outliers in all numeric columns with the IQR rule and plotted box plots
+   - Removed outliers from `Avg. Area Income`, `Area Population` and `Price` (4547 -> 4458 rows, about 2%)
+   - Kept `House Age`, `Number of Rooms` and `Number of Bedrooms` unchanged (few or no outliers, or valid discrete values)
 
 ## Key Findings
 
 - The most common house price is about 1.0 to 1.5 million.
 - Location (state) has little effect on price. The highest (TX) and lowest (HI) state means differ by a ratio of only 1.175.
-- Higher area income goes with higher price.
+- Higher area income goes with higher price. It has the strongest correlation with price (0.64).
 - Number of rooms affects price more than number of bedrooms.
-- Newer houses are not more expensive. Average price generally rises with house age up to 9 years.
+- Newer houses are not more expensive. Average price rises with house age, from about 0.88 million for houses under 4 years to about 1.62 million for houses aged 8 years or more.
 - Area income and area population show no clear relationship.
+- Outliers have little effect on the model. A baseline Linear Regression gives R² = 0.9052 (MAE 85,333) with outliers and R² = 0.9056 (MAE 84,978) without.
 
 ## Requirements
 
@@ -65,6 +69,6 @@ pip install pandas numpy matplotlib seaborn notebook
 
 ## Next Steps
 
-- Outlier detection and handling
-- Feature scaling and train/test split
-- Price prediction models and evaluation
+- Feature scaling
+- Try other regression models (for example Ridge, Random Forest, Gradient Boosting) and compare them with the baseline
+- Cross-validation and further model evaluation
