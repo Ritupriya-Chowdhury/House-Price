@@ -1,5 +1,7 @@
-# House Price Analysis
-Data cleaning and exploratory data analysis (EDA) of a house price dataset, done in a Jupyter notebook with pandas, NumPy, Matplotlib and Seaborn.
+# House Price Analysis and Prediction
+Data cleaning, exploratory data analysis (EDA) and price prediction on a house price dataset, done in a Jupyter notebook with pandas, NumPy, Matplotlib, Seaborn and scikit-learn. The final model is deployed as a Streamlit app.
+
+**Live app:** [usahousepricesytem.streamlit.app](https://usahousepricesytem.streamlit.app/)
 
 ## Dataset
 
@@ -18,9 +20,10 @@ Data cleaning and exploratory data analysis (EDA) of a house price dataset, done
 
 ## Project Files
 
-- `House_price.ipynb`: notebook with the cleaning and EDA code
+- `House_price.ipynb`: notebook with the cleaning, EDA and modeling code
 - `House_price.csv`: dataset (download it from the Kaggle link above)
-- `Methodology.md`: step-by-step description of the cleaning and EDA
+- `house_price_model.pkl`: saved final model (Ridge Regression pipeline)
+- `Methodology.md`: step-by-step description of the cleaning, EDA and modeling
 
 ## Workflow
 
@@ -36,10 +39,18 @@ Data cleaning and exploratory data analysis (EDA) of a house price dataset, done
    - Income vs population and income vs price
    - Price by rooms and bedrooms, and rooms vs bedrooms heatmap
    - Correlation heatmap
-**Outlier detection and handling**
+3. **Outlier detection and handling**
    - Detected outliers in all numeric columns with the IQR rule and plotted box plots
    - Removed outliers from `Avg. Area Income`, `Area Population` and `Price` (4547 -> 4458 rows, about 2%)
    - Kept `House Age`, `Number of Rooms` and `Number of Bedrooms` unchanged (few or no outliers, or valid discrete values)
+4. **Modeling**
+   - 80/20 train/test split (`random_state=42`) on the cleaned data, with the five numeric features
+   - Trained Linear Regression, Ridge Regression (alpha chosen with `RidgeCV`) and Random Forest (tuned with `RandomizedSearchCV`)
+   - Compared train and test metrics (R², MAE, MSE, RMSE) to check for overfitting
+   - Refitted the final Ridge pipeline on all cleaned data and saved it as `house_price_model.pkl`
+5. **Deployment**
+   - The model is served in a Streamlit app: [usahousepricesytem.streamlit.app](https://usahousepricesytem.streamlit.app/)
+
 
 ## Key Findings
 
@@ -50,6 +61,18 @@ Data cleaning and exploratory data analysis (EDA) of a house price dataset, done
 - Newer houses are not more expensive. Average price rises with house age, from about 0.88 million for houses under 4 years to about 1.62 million for houses aged 8 years or more.
 - Area income and area population show no clear relationship.
 - Outliers have little effect on the model. A baseline Linear Regression gives R² = 0.9052 (MAE 85,333) with outliers and R² = 0.9056 (MAE 84,978) without.
+- Linear models work best. Random Forest overfits (train R² 0.9826 vs test R² 0.8762).
+
+## Model Results
+
+| Model | Train R² | Test R² | Test MAE | Test RMSE |
+|---|---|---|---|---|
+| Linear Regression | 0.9023 | 0.9056 | 84,978 | 103,580 |
+| Ridge Regression (final) | 0.9023 | 0.9056 | 84,977 | 103,575 |
+| Random Forest | 0.9826 | 0.8762 | 95,974 | 118,609 |
+
+Ridge Regression was chosen as the final model: it matches Linear Regression, generalizes well, and is more stable because of regularization.
+
 
 ## Requirements
 
@@ -67,8 +90,8 @@ pip install pandas numpy matplotlib seaborn notebook
 2. Start Jupyter: `jupyter notebook`
 3. Open `House_price.ipynb` and run all cells.
 
-## Next Steps
+Or try the model directly in the [live app](https://usahousepricesytem.streamlit.app/).
 
-- Feature scaling
-- Try other regression models (for example Ridge, Random Forest, Gradient Boosting) and compare them with the baseline
-- Cross-validation and further model evaluation
+## Project Status
+
+Completed. The full pipeline is done: data cleaning, EDA, outlier handling, model training and comparison, and deployment as a Streamlit app.
