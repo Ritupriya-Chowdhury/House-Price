@@ -1,4 +1,6 @@
 # House Price
+**Live app:** [usahousepricesytem.streamlit.app](https://usahousepricesytem.streamlit.app/)
+
 ## EDA
 ### 1.1 Dataset
 1. Dataset Link: [House Prices](https://www.kaggle.com/datasets/tanyachawla412/house-prices)
@@ -68,4 +70,43 @@
    | Without outliers (`df_clean`) | 0.9056 | 84,978 |
 
    The difference is negligible, so outliers have little effect on this dataset. The cleaned data (`df_clean`) is used for modeling.
+
+## 2. Modeling
+
+### 2.1 Setup
+1. **Features and target**: The five numeric columns (`Avg. Area Income`, `House Age`, `Number of Rooms`, `Number of Bedrooms`, `Area Population`) are the features. `Price` is the target. The helper `Age Group` column was left out because only numeric columns are selected.
+2. **Train/test split**: 80/20 split of `df_clean` with `random_state=42` (the same split is used for every model so results are comparable).
+3. **Metrics**: R², MAE, MSE and RMSE were calculated on both the training and test sets, so overfitting can be checked by comparing the two.
+
+### 2.2 Linear Regression (baseline)
+- Trained on the unscaled features.
+- Train R² = 0.9023 and test R² = 0.9056, with MAE of about 85.5K (train) and 85.0K (test). The two sets are almost identical, so there is no overfitting or underfitting.
+
+### 2.3 Ridge Regression
+- Features were scaled with `StandardScaler` inside a pipeline.
+- `RidgeCV` searched 50 alpha values (`np.logspace(-3, 3, 50)`) with 5-fold cross-validation. The best alpha was about 2.02.
+- Results match Linear Regression almost exactly (test R² = 0.9056, test MAE = 84,977). The five features are nearly uncorrelated, so regularization has little to fix.
+
+### 2.4 Random Forest Regression
+- `RandomizedSearchCV` (25 iterations, 5-fold CV, scoring on negative RMSE) was used to tune the model. Best parameters: `n_estimators=500`, `max_depth=20`, `max_features=0.5`, `min_samples_split=2`, `min_samples_leaf=1`. Best CV RMSE was about 122,782.
+- The tuned model fits the training data very well (R² = 0.9826, MAE about 35.9K) but does worse on the test set (R² = 0.8762, MAE about 96.0K). This large gap shows overfitting.
+
+### 2.5 Model Comparison
+
+| Model | Train R² | Test R² | Test MAE | Test RMSE |
+|---|---|---|---|---|
+| Linear Regression | 0.9023 | 0.9056 | 84,978 | 103,580 |
+| Ridge Regression | 0.9023 | 0.9056 | 84,977 | 103,575 |
+| Random Forest | 0.9826 | 0.8762 | 95,974 | 118,609 |
+
+The two linear models are the best and perform the same. Random Forest overfits and is worse on unseen data, which suggests the relationship between the features and price is mostly linear.
+
+### 2.6 Final Model
+- **Ridge Regression** (`StandardScaler` + `Ridge(alpha=best_alpha)`) was chosen as the final model. It matches Linear Regression in accuracy, generalizes well, and the regularization makes it more stable.
+- The final pipeline was refitted on all cleaned data (`X`, `y`) and saved with `joblib` as `house_price_model.pkl`.
+- Expected input order: `Avg. Area Income`, `House Age`, `Number of Rooms`, `Number of Bedrooms`, `Area Population`.
+
+## 3. Deployment
+The model is available as a Streamlit web app: [usahousepricesytem.streamlit.app](https://usahousepricesytem.streamlit.app/). The user enters the five house and area features and the app returns a predicted price.
+
 
